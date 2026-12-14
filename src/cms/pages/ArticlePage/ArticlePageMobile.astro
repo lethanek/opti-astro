@@ -12,6 +12,24 @@ const { data } = Astro.props as Props;
 
 const isCmsEdit = isEditContext(Astro.url);
 const promoImage = (data.PromoImage as any)?.item?.Url || data.PromoImage?.url?.default;
+
+// Plain-text teaser: strip the HTML tags from the body, tidy whitespace, keep the first 100 characters.
+// The result is output as text (not set:html), so Astro escapes it and no markup can get through.
+const BODY_PREVIEW_LENGTH = 100;
+const bodyText = (data.Body?.html ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+const bodyPreview =
+    bodyText.length > BODY_PREVIEW_LENGTH
+        ? `${bodyText.slice(0, BODY_PREVIEW_LENGTH).trimEnd()}...`
+        : bodyText;
 const articleUrl = data._metadata?.url?.hierarchical || data._metadata?.url?.default || '/';
 ---
 
@@ -32,6 +50,7 @@ const articleUrl = data._metadata?.url?.hierarchical || data._metadata?.url?.def
             <h1 class="text-2xl font-semibold leading-tight" data-epi-edit={isCmsEdit ? 'Heading' : undefined}>
                 {data.Heading}
             </h1>
+            {bodyPreview && <p class="text-sm text-base-content/80">{bodyPreview}</p>}
             <LinkButton cssClasses="btn-primary w-full" link={articleUrl}>Read the article</LinkButton>
         </div>
     </article>
