@@ -1,12 +1,14 @@
 ---
-// Web / Mobile switch for ArticlePage. Keeps existing query params (e.g. CMS preview tokens)
-// and only changes `view`.
+// Channel switcher for ArticlePage. Keeps existing query params (e.g. CMS preview tokens)
+// and only changes `view`. To add a channel: add it to ARTICLE_VIEWS and render it in ArticlePage.astro.
+import { ARTICLE_VIEWS, type ArticleView } from './articleViews';
+
 export interface Props {
-    current: 'web' | 'mobile';
+    current: ArticleView;
 }
 const { current } = Astro.props as Props;
 
-const hrefFor = (view: 'web' | 'mobile') => {
+const hrefFor = (view: ArticleView) => {
     const url = new URL(Astro.url);
     url.searchParams.set('view', view);
     return `${url.pathname}${url.search}`;
@@ -14,16 +16,17 @@ const hrefFor = (view: 'web' | 'mobile') => {
 ---
 
 <div class="mx-auto mt-6 flex w-full max-w-screen-xl justify-end px-4">
-    <div class="join" role="group" aria-label="Choose article view">
-        <a
-            href={hrefFor('web')}
-            class:list={['btn btn-sm join-item', current === 'web' && 'btn-primary']}
-            aria-current={current === 'web' ? 'true' : undefined}>Web view</a
-        >
-        <a
-            href={hrefFor('mobile')}
-            class:list={['btn btn-sm join-item', current === 'mobile' && 'btn-primary']}
-            aria-current={current === 'mobile' ? 'true' : undefined}>Mobile view</a
-        >
+    <div class="join" role="group" aria-label="Choose article channel">
+        {
+            ARTICLE_VIEWS.map((v) => (
+                <a
+                    href={hrefFor(v.key)}
+                    class:list={['btn btn-sm join-item', current === v.key && 'btn-primary']}
+                    aria-current={current === v.key ? 'true' : undefined}
+                >
+                    {v.label}
+                </a>
+            ))
+        }
     </div>
 </div>

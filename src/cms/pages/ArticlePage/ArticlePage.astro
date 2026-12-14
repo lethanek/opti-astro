@@ -8,7 +8,9 @@ import type { ContentPayload } from '../../../graphql/shared/ContentPayload';
 import Layout from '../../../layouts/Layout.astro';
 import { isEditContext } from '../../shared/utils.ts';
 import ArticlePageMobile from './ArticlePageMobile.astro';
+import ArticlePageSocial from './ArticlePageSocial.astro';
 import ArticleViewToggle from './ArticleViewToggle.astro';
+import { resolveArticleView } from './articleViews';
 
 const isCmsEdit = isEditContext(Astro.url);
 
@@ -63,8 +65,8 @@ const extPreviewEnabled = post?.PageAdminSettings?.EnableExternalPreview ?? fals
 
 const pageClass = 'page-article';
 
-// ?view=mobile shows the compact mobile version; anything else falls back to the web version
-const view: 'web' | 'mobile' = Astro.url.searchParams.get('view') === 'mobile' ? 'mobile' : 'web';
+// ?view=web|mobile|social picks the channel; anything else falls back to web
+const view = resolveArticleView(Astro.url.searchParams.get('view'));
 
 
 ---
@@ -81,6 +83,7 @@ const view: 'web' | 'mobile' = Astro.url.searchParams.get('view') === 'mobile' ?
 >
     <ArticleViewToggle current={view} />
     {view === 'mobile' && <ArticlePageMobile data={post} />}
+    {view === 'social' && <ArticlePageSocial data={post} />}
     {view === 'web' && (
     <div class={`max-w-screen-6xl mx-auto ${pageClass}`}>
         <main class="mt-10">
