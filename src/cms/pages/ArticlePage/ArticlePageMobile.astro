@@ -1,0 +1,38 @@
+---
+import { Image as AstroImage } from 'astro:assets';
+import type { ArticlePageFragment } from '../../../../__generated/sdk';
+import LinkButton from '../../components/ButtonComponent/LinkButton.astro';
+import { isEditContext } from '../../shared/utils.ts';
+
+// Compact "mobile" rendering of an ArticlePage: title, promo image and a link to the article.
+export interface Props {
+    data: ArticlePageFragment;
+}
+const { data } = Astro.props as Props;
+
+const isCmsEdit = isEditContext(Astro.url);
+const promoImage = (data.PromoImage as any)?.item?.Url || data.PromoImage?.url?.default;
+const articleUrl = data._metadata?.url?.hierarchical || data._metadata?.url?.default || '/';
+---
+
+<div class="mx-auto my-10 w-full max-w-sm overflow-hidden rounded-[2rem] border-8 border-base-300 bg-base-100 shadow-xl">
+    <article class="flex flex-col">
+        {
+            promoImage && (
+                <AstroImage
+                    src={promoImage}
+                    class="aspect-3/2 w-full object-cover"
+                    alt={(data.PromoImage as any)?.item?.AltText || data.Heading || 'Article promo image'}
+                    inferSize={true}
+                    data-epi-edit={isCmsEdit ? 'PromoImage' : undefined}
+                />
+            )
+        }
+        <div class="flex flex-col gap-3 p-4">
+            <h1 class="text-2xl font-semibold leading-tight" data-epi-edit={isCmsEdit ? 'Heading' : undefined}>
+                {data.Heading}
+            </h1>
+            <LinkButton cssClasses="btn-primary w-full" link={articleUrl}>Read the article</LinkButton>
+        </div>
+    </article>
+</div>

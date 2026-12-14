@@ -1,0 +1,29 @@
+---
+// Web / Mobile switch for ArticlePage. Keeps existing query params (e.g. CMS preview tokens)
+// and only changes `view`.
+export interface Props {
+    current: 'web' | 'mobile';
+}
+const { current } = Astro.props as Props;
+
+const hrefFor = (view: 'web' | 'mobile') => {
+    const url = new URL(Astro.url);
+    url.searchParams.set('view', view);
+    return `${url.pathname}${url.search}`;
+};
+---
+
+<div class="mx-auto mt-6 flex w-full max-w-screen-xl justify-end px-4">
+    <div class="join" role="group" aria-label="Choose article view">
+        <a
+            href={hrefFor('web')}
+            class:list={['btn btn-sm join-item', current === 'web' && 'btn-primary']}
+            aria-current={current === 'web' ? 'true' : undefined}>Web view</a
+        >
+        <a
+            href={hrefFor('mobile')}
+            class:list={['btn btn-sm join-item', current === 'mobile' && 'btn-primary']}
+            aria-current={current === 'mobile' ? 'true' : undefined}>Mobile view</a
+        >
+    </div>
+</div>
